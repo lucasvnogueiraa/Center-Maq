@@ -1,16 +1,21 @@
-
-import "dotenv/config";
 import express from "express";
 
 const app = express();
-app.use(express.json());
+const PORT = 3000;
 
-// Rota GET /api/health solicitada na atividade
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", app: "Center Maq", hora: new Date().toISOString() });
+// Configuração de CORS para permitir a comunicação com o frontend
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  next();
 });
 
-const PORT = process.env.PORT || 3000;
+// Rota de health check exigida pelo checklist
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
 app.listen(PORT, () => {
   console.log(`API rodando em http://localhost:${PORT}`);
 });
