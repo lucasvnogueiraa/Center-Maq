@@ -11,10 +11,9 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const [linhas] = await db.execute(
-    `SELECT ${CAMPOS} FROM doador WHERE id_doador = ?`,
-    [req.params.id],
-  );
+  const [linhas] = await db.execute(`SELECT ${CAMPOS} FROM doador WHERE id_doador = ?`, [
+    req.params.id,
+  ]);
   if (linhas.length === 0) return res.status(404).json({ erro: "Doador não encontrado" });
   res.json(linhas[0]);
 });
@@ -60,9 +59,7 @@ router.put("/:id", async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   try {
-    const [resultado] = await db.execute("DELETE FROM doador WHERE id_doador = ?", [
-      req.params.id,
-    ]);
+    const [resultado] = await db.execute("DELETE FROM doador WHERE id_doador = ?", [req.params.id]);
     if (resultado.affectedRows === 0) {
       return res.status(404).json({ erro: "Doador não encontrado" });
     }
