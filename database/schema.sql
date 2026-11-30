@@ -7,69 +7,42 @@ USE centermaq_ong;
 CREATE TABLE doador (
     id_doador INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(150) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(100) UNIQUE,
     telefone VARCHAR(20),
-    tipo_pessoa VARCHAR(2) NOT NULL DEFAULT 'PF' CHECK (tipo_pessoa IN ('PF', 'PJ')),
     data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. Tabela de Categorias de Equipamentos
+-- 2. Tabela de Categorias de Equipamentos/Peças
 CREATE TABLE categoria (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(80) NOT NULL UNIQUE,
-    descricao VARCHAR(255)
+    nome VARCHAR(60) NOT NULL UNIQUE
 );
 
--- 3. Tabela de Equipamentos Doados
-CREATE TABLE equipamento (
-    id_equipamento INT AUTO_INCREMENT PRIMARY KEY,
-    codigo_patrimonio VARCHAR(30) NOT NULL UNIQUE,
-    descricao VARCHAR(150) NOT NULL,
-    marca_modelo VARCHAR(100),
-    estado_conservacao VARCHAR(20) NOT NULL DEFAULT 'bom' CHECK (estado_conservacao IN ('novo', 'bom', 'regular', 'sucata')),
-    status_equipamento VARCHAR(20) NOT NULL DEFAULT 'triagem' CHECK (status_equipamento IN ('triagem', 'em_manutencao', 'disponivel', 'entregue')),
-    data_entrada DATE NOT NULL,
-    id_doador INT NOT NULL,
+-- 3. Catálogo de Itens de Informática e Recondicionamento
+CREATE TABLE item (
+    id_item INT AUTO_INCREMENT PRIMARY KEY,
     id_categoria INT NOT NULL,
-    FOREIGN KEY (id_doador) REFERENCES doador (id_doador),
+    nome VARCHAR(150) NOT NULL,
+    unidade VARCHAR(20) NOT NULL DEFAULT 'unidade',
     FOREIGN KEY (id_categoria) REFERENCES categoria (id_categoria)
 );
 
--- 4. Tabela de Manutenções / Recondicionamento Técnico
-CREATE TABLE manutencao (
-    id_manutencao INT AUTO_INCREMENT PRIMARY KEY,
-    id_equipamento INT NOT NULL,
-    servico_realizado VARCHAR(255) NOT NULL,
-    custo_pecas DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (custo_pecas >= 0),
-    data_manutencao DATE NOT NULL,
-    FOREIGN KEY (id_equipamento) REFERENCES equipamento (id_equipamento) ON DELETE CASCADE
-);
-
--- 5. Tabela de Beneficiários (Escolas, Projetos Sociais ou Alunos)
-CREATE TABLE beneficiario (
-    id_beneficiario INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(150) NOT NULL,
-    email VARCHAR(100) UNIQUE,
-    telefone VARCHAR(20) NOT NULL,
-    tipo_beneficiario VARCHAR(30) NOT NULL CHECK (tipo_beneficiario IN ('escola_publica', 'projeto_social', 'estudante')),
-    data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- 6. Tabela de Entregas (Saída dos equipamentos recondicionados)
-CREATE TABLE entrega (
-    id_entrega INT AUTO_INCREMENT PRIMARY KEY,
-    id_beneficiario INT NOT NULL,
-    data_entrega DATE NOT NULL,
+-- 4. Tabela de Doações Recebidas
+CREATE TABLE doacao (
+    id_doacao INT AUTO_INCREMENT PRIMARY KEY,
+    id_doador INT NOT NULL,
+    data_doacao DATE NOT NULL,
     observacao VARCHAR(255),
-    FOREIGN KEY (id_beneficiario) REFERENCES beneficiario (id_beneficiario)
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_doador) REFERENCES doador (id_doador)
 );
 
--- 7. Tabela Associativa N:N (Uma entrega pode conter vários equipamentos)
-CREATE TABLE entrega_equipamento (
-    id_entrega INT NOT NULL,
-    id_equipamento INT NOT NULL,
-    quantidade INT NOT NULL DEFAULT 1 CHECK (quantidade > 0),
-    PRIMARY KEY (id_entrega, id_equipamento),
-    FOREIGN KEY (id_entrega) REFERENCES entrega (id_entrega) ON DELETE CASCADE,
-    FOREIGN KEY (id_equipamento) REFERENCES equipamento (id_equipamento)
+-- 5. Tabela Associativa N:N (Uma doação pode conter vários equipamentos/peças)
+CREATE TABLE doacao_item (
+    id_doacao INT NOT NULL,
+    id_item INT NOT NULL,
+    quantidade INT NOT NULL CHECK (quantidade > 0),
+    PRIMARY KEY (id_doacao, id_item),
+    FOREIGN KEY (id_doacao) REFERENCES doacao (id_doacao) ON DELETE CASCADE,
+    FOREIGN KEY (id_item) REFERENCES item (id_item)
 );
