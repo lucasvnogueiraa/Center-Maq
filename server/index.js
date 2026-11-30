@@ -1,21 +1,36 @@
+import "dotenv/config";
 import express from "express";
+import db from "./db.js";
+import doadores from "./routes/doadores.js";
+import itens from "./routes/itens.js";
+import doacoes from "./routes/doacoes.js";
 
 const app = express();
-const PORT = 3000;
+app.use(express.json());
 
-// Configuração de CORS para permitir a comunicação com o frontend
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  next();
+app.get("/api/health", async (req, res) => {
+  let banco = "ok";
+  try {
+    await db.query("SELECT 1");
+  } catch {
+    banco = "sem conexão";
+  }
+  res.json({ status: "ok", banco, app: "CenterMaq", hora: new Date().toISOString() });
 });
 
-// Rota de health check exigida pelo checklist
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
+app.use("/api/doadores", doadores);
+app.use("/api/itens", itens);
+app.use("/api/doacoes", doacoes);
+
+app.use((erro, req, res, _next) => {
+  if (erro.type === "entity.parse.failed") {
+    return res.status(400).json({ erro: "JSON inválido no corpo da requisição" });
+  }
+  console.error(erro);
+  res.status(500).json({ erro: "Erro interno no servidor" });
 });
 
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`API rodando em http://localhost:${PORT}`);
 });
