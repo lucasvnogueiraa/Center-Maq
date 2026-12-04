@@ -1,7 +1,9 @@
 SET NAMES utf8mb4;
 USE centermaq_ong;
+
 INSERT INTO usuario (nome, email, senha_hash) VALUES
-('Voluntário Demo', 'voluntario@exemplo.com', '$2b$10$1GjcxDhXG6WRs/WUKzaqdOa0pXmAst2TzigXlHDDtcHTB6Nabnvy');
+('Operador Teste', 'operador.centermaq@exemplo.com', '$2b$10$q06HyXa2yiEwskbUXPjYiO5H4zlH3TKjtBojUGFAttZbDx.X/qicm');
+
 INSERT INTO categoria (nome) VALUES
 ('Computadores'),
 ('Impressoras e Scanners'),
