@@ -4,8 +4,10 @@ import db from "./db.js";
 import doadores from "./routes/doadores.js";
 import itens from "./routes/itens.js";
 import doacoes from "./routes/doacoes.js";
+import authRoutes, { autenticar } from "./auth.js";
 
 const app = express();
+
 app.use(express.json());
 
 app.get("/api/health", async (req, res) => {
@@ -18,9 +20,10 @@ app.get("/api/health", async (req, res) => {
   res.json({ status: "ok", banco, app: "CenterMaq", hora: new Date().toISOString() });
 });
 
-app.use("/api/doadores", doadores);
-app.use("/api/itens", itens);
-app.use("/api/doacoes", doacoes);
+app.use("/api/auth", authRoutes);
+app.use("/api/doadores", autenticar, doadores);
+app.use("/api/itens", autenticar, itens);
+app.use("/api/doacoes", autenticar, doacoes);
 
 app.use((erro, req, res, _next) => {
   if (erro.type === "entity.parse.failed") {
